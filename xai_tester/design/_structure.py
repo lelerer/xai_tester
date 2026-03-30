@@ -235,6 +235,7 @@ class Experiment:
         ground_truth_col: str | None = None,
         n_features: int = 5,
         max_rows: int | None = None,
+        n_trials: int | None = None,
     ) -> "Experiment":
         """Load trials from a list of dicts in the fixed v/a/y format.
 
@@ -264,6 +265,11 @@ class Experiment:
             When provided, the value is stored in ``trial.ground_truth``.
         n_features:
             Number of features (default 5 → v0–v4 / a0–a4).
+        n_trials:
+            If set, randomly sample exactly *n_trials* from all loaded rows.
+            Sampling happens after *max_rows* is applied, and before the
+            final shuffle.  Raises ``ValueError`` if *n_trials* exceeds the 
+            number of available rows.
 
         Returns
         -------
@@ -348,6 +354,15 @@ class Experiment:
                 )
             )
 
+        # ── Random trial subset ──────────────────────────────────────
+        if n_trials is not None:
+            if n_trials > len(self._trials):
+                raise ValueError(
+                    f"n_trials={n_trials} exceeds the number of available "
+                    f"trials ({len(self._trials)})."
+                )
+            self._trials = random.sample(self._trials, n_trials)
+
         if self.randomise_trials:
             random.shuffle(self._trials)
 
@@ -368,6 +383,7 @@ class Experiment:
         delimiter: str = ",",
         encoding: str = "utf-8",
         max_rows: int | None = None,
+        n_trials: int | None = None,
     ) -> "Experiment":
         """Load trials from a CSV file with arbitrary column names.
 
@@ -403,7 +419,10 @@ class Experiment:
             File encoding.  Default ``"utf-8"``.
         max_rows:
             Load only the first N rows.
-
+        n_trials:
+            If set, randomly sample exactly *n_trials* from all loaded rows.
+            Raises ``ValueError`` if *n_trials* exceeds available rows.
+            
         Returns
         -------
         self
@@ -485,6 +504,24 @@ class Experiment:
                         ground_truth=ground_truth,
                     )
                 )
+                
+        # ── Random trial subset ──────────────────────────────────────
+        if n_trials is not None:
+            if n_trials > len(self._trials):
+                raise ValueError(
+                    f"n_trials={n_trials} exceeds the number of available "
+                    f"trials ({len(self._trials)})."
+                )
+            self._trials = random.sample(self._trials, n_trials)
+
+        # ── Random trial subset ──────────────────────────────────────
+        if n_trials is not None:
+            if n_trials > len(self._trials):
+                raise ValueError(
+                    f"n_trials={n_trials} exceeds the number of available "
+                    f"trials ({len(self._trials)})."
+                )
+            self._trials = random.sample(self._trials, n_trials)
 
         if self.randomise_trials:
             random.shuffle(self._trials)
@@ -505,6 +542,7 @@ class Experiment:
         delimiter: str = ",",
         encoding: str = "utf-8",
         max_rows: int | None = None,
+        n_trials: int | None = None,
     ) -> "Experiment":
         """Load a CSV whose columns follow the fixed ``y / v0–vN / a0–aN`` convention.
 
@@ -580,6 +618,7 @@ class Experiment:
             ground_truth_col=ground_truth_col,
             n_features=n,
             max_rows=max_rows,
+            n_trials=n_trials
         )
 
     def add_trial(self, trial: Trial) -> None:

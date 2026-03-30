@@ -103,6 +103,7 @@ exp.load_csv_fixed(
     feature_names = FEATURE_NAMES,
     label_map     = LABEL_MAP,
     n_features    = 5,
+    n_trials = 10,
 )
 
 print(f"\nLoaded {exp.n_trials} wine trials.")
